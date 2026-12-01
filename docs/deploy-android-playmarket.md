@@ -177,7 +177,7 @@ Start with **Internal testing** to verify everything works before going to produ
 
 Before the first production release, complete in Play Console:
 
-- **App content** → Privacy policy URL (required)
+- **App content** → Privacy policy URL (required): https://www.altyncup.kz/privacy.html
 - **App content** → Data safety form (what data the app collects)
 - **Store listing** → Add screenshots for phone (min 2), and a 512×512 icon
 - **Store listing** → Short description and full description in Russian/Kazakh/English

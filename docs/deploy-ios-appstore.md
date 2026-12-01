@@ -1,7 +1,7 @@
 # Deploy iOS App to App Store
 
-**App:** Altyncup (`com.yurt.app`)  
-**Min iOS:** 15.6 · **Current version:** 1.0 (build 1)
+**App:** Altyncup (`com.altyncup.app`, team `2B56ZRY2GP`)  
+**Min iOS:** 15.6 · **Current version:** 5.5.0 (build 1)
 
 ---
 
@@ -10,7 +10,7 @@
 - [ ] Apple Developer account ($99/year) — [developer.apple.com](https://developer.apple.com)
 - [ ] Xcode 15+ installed (Mac only)
 - [ ] App record created in App Store Connect — [appstoreconnect.apple.com](https://appstoreconnect.apple.com)
-- [ ] Bundle ID `com.yurt.app` registered in developer portal
+- [ ] Bundle ID `com.altyncup.app` registered in developer portal (Push Notifications and Apple Pay capabilities on)
 - [ ] Signing certificate and provisioning profile set up (Xcode can do this automatically)
 
 ---
@@ -112,7 +112,7 @@ Xcode uploads the build. It takes a few minutes to process on Apple's servers.
 2. Click **+ Version or Platform** → **iOS** → enter the version number
 3. Fill in:
    - **What's New** — describe what changed in this version
-   - **Screenshots** — required sizes: 6.7" (iPhone 16 Pro Max) and 5.5" (iPhone 8 Plus)
+   - **Screenshots** — the 6.9" slot (1320×2868); ready-made sets in EN/RU/KK are in the project's `app-store-assets/fixed-6.9in-headlines/`
    - **App icon** — 1024×1024 PNG (no alpha channel, no rounded corners — Apple adds them)
 4. Under **Build**, click **+** and select the uploaded build
 5. Click **Add for Review → Submit to App Review**
@@ -142,11 +142,11 @@ Test with real users before the public release:
 
 Complete these before the first submission or the review will be rejected:
 
-- **Privacy policy URL** — required for any app (host it on your website or Notion)
+- **Privacy policy URL** — https://www.altyncup.kz/privacy.html (served from `frontend/projects/yurt-customer/public/privacy.html`)
 - **App privacy** → Data types collected (phone number, purchase history, etc.)
 - **Age rating** — complete the questionnaire in App Store Connect
 - **Category** — set to **Food & Drink**
-- **Support URL** — a page or email address for user support
+- **Support URL** — https://www.altyncup.kz/privacy.html (has the contact section) or the Instagram page
 
 ---
 
@@ -189,7 +189,7 @@ rm /tmp/icon-square.png
 
 ## Missing Encryption Key (Info.plist)
 
-Add this to `ios/App/App/Info.plist` to skip encryption export compliance questions:
+Already set in `ios/App/App/Info.plist` (since 5.5.0), so App Store Connect skips the export compliance question:
 
 ```xml
 <key>ITSAppUsesNonExemptEncryption</key>
