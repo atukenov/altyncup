@@ -346,6 +346,38 @@ public class AuthTests(YurtWebAppFactory factory)
         Assert.Equal(HttpStatusCode.Conflict, phoneVerifyResp.StatusCode);
     }
 
+    // ── Account deletion ─────────────────────────────────────────────────────
+
+    [Fact]
+    public async Task DeleteAccount_WipesPersonalDataAndFreesPhoneNumber()
+    {
+        var client = factory.CreateClient();
+        var phone  = "+77006000091";
+        var (token, userId) = await ApiHelpers.CreateCustomerAsync(client, phone);
+        ApiHelpers.Authorize(client, token);
+
+        var del = await client.DeleteAsync("/api/v1/auth/me");
+        Assert.Equal(HttpStatusCode.NoContent, del.StatusCode);
+
+        await using (var scope = factory.Services.CreateAsyncScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<IApplicationDbContext>();
+            var user = await db.CustomerUsers.AsNoTracking().FirstAsync(u => u.Id == userId);
+            Assert.False(user.IsActive);
+            Assert.NotEqual(phone, user.MobileNumber);
+            Assert.Equal("Deleted", user.FirstName);
+            Assert.Equal("", user.LastName);
+            Assert.Null(user.DateOfBirth);
+            Assert.False(await db.RefreshTokens.AnyAsync(t =>
+                t.UserType == RefreshTokenUserType.Customer && t.UserId == userId));
+        }
+
+        // The same number can sign up again as a new customer.
+        var fresh = factory.CreateClient();
+        var (_, newUserId) = await ApiHelpers.CreateCustomerAsync(fresh, phone);
+        Assert.NotEqual(userId, newUserId);
+    }
+
     // ── Local shape ──────────────────────────────────────────────────────────
 
     private record ProblemBody(int Status, string Title, int MinutesRemaining);

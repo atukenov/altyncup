@@ -261,7 +261,12 @@ public class AuthController : ApiControllerBase
         return NoContent();
     }
 
-    /// <summary>Delete current customer account (soft delete).</summary>
+    /// <summary>Delete the current customer account.
+    /// App Store (guideline 5.1.1(v)) and Google Play require the personal data to be
+    /// removed, not only the account switched off. The row stays so that past orders keep
+    /// a valid owner for the café's sales records, but the name, phone number, birthday and
+    /// PIN are wiped, and push tokens, sessions and favorites are deleted. The phone number
+    /// is freed, so the person can register again later as a new customer.</summary>
     [HttpDelete("me")]
     [Authorize(Policy = "CustomerOnly")]
     public async Task<IActionResult> DeleteAccount(CancellationToken ct)
@@ -271,7 +276,24 @@ public class AuthController : ApiControllerBase
         if (user == null) return NotFound();
 
         user.IsActive = false;
+        user.MobileNumber = "del-" + user.Id.ToString("N")[..16];
+        user.FirstName = "Deleted";
+        user.LastName = "";
+        user.DateOfBirth = null;
+        user.PinHash = "deleted";
+        user.IsPhoneVerified = false;
+        user.PhoneVerifiedAt = null;
         user.UpdatedAt = DateTime.UtcNow;
+
+        _db.CustomerDeviceTokens.RemoveRange(
+            await _db.CustomerDeviceTokens.Where(t => t.CustomerUserId == userId).ToListAsync(ct));
+        _db.Favorites.RemoveRange(
+            await _db.Favorites.Where(f => f.CustomerUserId == userId).ToListAsync(ct));
+        _db.RefreshTokens.RemoveRange(
+            await _db.RefreshTokens
+                .Where(t => t.UserType == RefreshTokenUserType.Customer && t.UserId == userId)
+                .ToListAsync(ct));
+
         await _db.SaveChangesAsync(ct);
         return NoContent();
     }
